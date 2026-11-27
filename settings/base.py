@@ -88,15 +88,15 @@ AUTH_PASSWORD_VALIDATORS = [
 # ----------------------------------------------
 # Django REST Framework | JWT
 #
-ACCESS_TOKEN_LIFETIME_MINUTES = 30
-REFRESH_TOKEN_LIFETIME_DAYS = 7
+ACCESS_TOKEN_LIFETIME_MINUTES = 15
+REFRESH_TOKEN_LIFETIME_DAYS = 1
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+        "rest_framework.permissions.IsAuthenticated",
     ),
 }
 SIMPLE_JWT = {
@@ -112,6 +112,18 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+
+# ----------------------------------------------
+# Redis cache | Celery | Email
+#
+CACHES = {
+    "default":{
+        "BACKEND": "django.core.cache.backends.redis.RedisCaches",
+        "LOCATION": REDIS_URL, #noqa: F405
+    },
+}
+CELERY_BROKER_URL = REDIS_URL #noqa: F405
+DEFAULT_FROM_EMAIL = "noreply@blog.local"
 
 # ----------------------------------------------
 # Static

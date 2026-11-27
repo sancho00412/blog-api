@@ -27,3 +27,8 @@ POSTGRES_USER: str = config("BLOG_POSTGRES_USER", cast=str, default="")
 POSTGRES_PASSWORD: str = config("BLOG_POSTGRES_PASSWORD", cast=str, default="")
 POSTGRES_HOST: str = config("BLOG_POSTGRES_HOST", cast=str, default="localhost")
 POSTGRES_PORT: int = config("BLOG_POSTGRES_PORT", cast=int, default=5432)
+
+#------------------------------------------------
+# Redis (cache and celery broker)
+#
+REDIS_URL: str = config("BLOG_REDIS_URL", cast=str, default="redis://localhost:6379/0")

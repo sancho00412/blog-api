@@ -16,3 +16,4 @@ class ValidationMixin:
         Serializer: Serializer = serializer_class(**kwargs)
         Serializer.is_valid(raise_exception=True)
         return Serializer
+    

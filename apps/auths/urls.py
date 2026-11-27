@@ -1,17 +1,16 @@
 # Django REST Framework modules
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-    TokenVerifyView,
-)
+from rest_framework.routers import SimpleRouter
 
 # Django modules
 from django.urls import URLPattern, path
 
-app_name = "auths"
+#Project modules
+from apps.auths.views import TokenRefreshHeaderView, UserViewSet
+
+router = SimpleRouter(trailing_slash=False)
+router.register("users", UserViewSet, basename="users")
 
 urlpatterns: list[URLPattern] = [
-    path("token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    path("token/verify/", TokenVerifyView.as_view(), name="token_verify"),
+    path("token/refresh", TokenRefreshHeaderView.as_view(), name="token/refresh"),
+    *router.urls,
 ]

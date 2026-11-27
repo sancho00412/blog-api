@@ -8,3 +8,9 @@ FIRST_NAME_REQUIRED_MESSAGE: str = "First name is required."
 LAST_NAME_REQUIRED_MESSAGE: str = "Last name is required."
 SUPERUSER_STAFF_MESSAGE: str = "Superuser must have is_staff=True."
 SUPERUSER_SUPERUSER_MESSAGE: str = "Superuser must have is_superuser=True."
+
+ACCESS_TOKEN_HEADER: str = "X-Access-Token"
+REFRESH_TOKEN_HEADER: str = "X-Refresh-Token"
+
+INVALID_CREDENTIALS_MESSAGE: str = "Invalid email or password."
+EMAIL_TOKEN_MESSAGE: str = "A user with this email already exists."

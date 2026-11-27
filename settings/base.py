@@ -118,7 +118,7 @@ USE_TZ = True
 #
 CACHES = {
     "default":{
-        "BACKEND": "django.core.cache.backends.redis.RedisCaches",
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
         "LOCATION": REDIS_URL, #noqa: F405
     },
 }

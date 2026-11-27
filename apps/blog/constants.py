@@ -14,3 +14,11 @@ FIRST_SLUG_SUFFIX: int = 2
 
 # How many characters of a comment are shown in __str__.
 COMMENT_PREVIEW_LENGTH: int = 30
+
+#API: posts per page.
+POST_PAGE_SIZE: int = 10
+
+#API: cache of categories and tags (in seconds) and the cache keys.
+CACHE_TIMEOUT: int = 10 * 60
+CATEGORIES_CACHE_KEY: str = "categories"
+TAGS_CACHES_KEY: str = "tags"

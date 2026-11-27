@@ -20,7 +20,7 @@ requirements/        base.txt, dev.txt, prod.txt
 logs/                log files (ignored by git)
 docs/                erd.png, Postman collection, screenshots
 apps/                
-    abstracts/       shared minins for views
+    abstracts/       shared mixins for views
     auths/           custom User model, JWT authentication
     blog/            Category, Tag, Post, Comment
 settings/
@@ -64,7 +64,7 @@ All variables have the `BLOG_` prefix.
 | `BLOG_ENV_ID` | `local` or `prod` |
 | `BLOG_SECRET_KEY` | Django secret key |
 | `BLOG_POSTGRES_DB`, `BLOG_POSTGRES_USER`, `BLOG_POSTGRES_PASSWORD`, `BLOG_POSTGRES_HOST`, `BLOG_POSTGRES_PORT` | PostgreSQL (prodonly) |
-| `BLOG_REDIS_URL` | Redis for cache and Celery (defoult `redis://localhost:6379/0`) |
+| `BLOG_REDIS_URL` | Redis for cache and Celery (default `redis://localhost:6379/0`) |
 
 ## Linter
 

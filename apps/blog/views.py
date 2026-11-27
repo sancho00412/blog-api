@@ -5,6 +5,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
 from rest_framework.viewsets import ViewSet
+from rest_framework.decorators import action
 
 #Project modules
 from apps.blog.constants import(
@@ -14,16 +15,18 @@ from apps.blog.constants import(
     TAGS_CACHES_KEY,
 )
 from apps.blog.mixins import CachedListMixin, PostMixin
-from apps.blog.models import Category, Post, Tag
+from apps.blog.models import Category, Comment, Post, Tag
 from apps.blog.serializers import (
     CategorySerializer,
     PostDetailSerializer,
     PostListSerializer,
     PostWriteSerializer,
     TagSerializer,
+    CommentSerializer,
 )
 from apps.abstracts.maxins import ValidationMixin
 from apps.blog.permissions import IsAuthorStaffForDelete
+from apps.blog.tasks import send_new_comment_email
 
 CATEGORY_QUERY_PARAM: str = "category"
 PUBLIC_ACTIONS: tuple[str, ...] = ("list", "retrieve")
@@ -50,7 +53,9 @@ class PostViewSet(PostMixin, ValidationMixin, ViewSet):
     lookup_value_regex = r"\d+"
 
     def get_permissions(self) -> list[BasePermission]:
-        if self.action in PUBLIC_ACTIONS:
+        if self.action in PUBLIC_ACTIONS or(
+            self.action == "comments" and self.request.method == "GET"
+        ):
             return [AllowAny()]
         return [IsAuthenticated(), IsAuthorStaffForDelete()]
 
@@ -87,6 +92,20 @@ class PostViewSet(PostMixin, ValidationMixin, ViewSet):
         self.check_object_permissions(request, post)
         post.delete()
         return Response(status=HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["get", "post"], url_path="comments")
+    def comments(self, request: Request, pk: int) -> Response:
+        post: Post = self.get_post(request, pk, published_only=True)
+
+        if request.method == "GET":
+            comments = post.comments.select_related("author").order_by("created_at")
+            return Response(CommentSerializer(comments, many=True).data,status=HTTP_200_OK)
+
+        serializer = self.get_valid_serializer(CommentSerializer, data=request.data)
+        comment: Comment = serializer.save(post=post, author=request.user)
+        if post.author_id != request.user.id:
+            send_new_comment_email.delay(comment.id)
+        return Response(serializer.data, status=HTTP_201_CREATED)
 
     def _detail_data(self, post: Post) -> dict:
         """Read the post again with comments_count and answer in the 'one post' format."""

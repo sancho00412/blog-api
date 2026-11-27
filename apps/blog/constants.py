@@ -22,3 +22,7 @@ POST_PAGE_SIZE: int = 10
 CACHE_TIMEOUT: int = 10 * 60
 CATEGORIES_CACHE_KEY: str = "categories"
 TAGS_CACHES_KEY: str = "tags"
+
+#Email about a new comment.
+NEW_COMMENT_SUBJECT: str = 'New comment on "{title}"'
+NEW_COMMENT_MESSAGE: str = "{first_name}{last_name} wrote:\n\n{body}"

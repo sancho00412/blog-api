@@ -53,3 +53,13 @@ class PostWriteSerializer(ModelSerializer):
     class Meta:
         model = Post
         fields = ("title", "body", "category", "tags", "status")
+
+class CommentSerializer(ModelSerializer):
+    """The client sends only body. The author comes from the request."""
+
+    author = AuthorSerializer(read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ("id", "author", "body", "created_at")
+        read_only_fields = ("id", "created_at")

@@ -4,7 +4,7 @@ from rest_framework.routers import SimpleRouter
 # Django modules
 from django.urls import URLPattern, path
 
-#Project modules
+# Project modules
 from apps.auths.views import TokenRefreshHeaderView, UserViewSet
 
 router = SimpleRouter(trailing_slash=False)

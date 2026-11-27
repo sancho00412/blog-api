@@ -27,7 +27,7 @@ AUTH_USER_MODEL = "auths.User"
 # Apps
 #
 
-#Unfold must be above django.contrib.admin, otherwise its style are not used.
+# Unfold must be above django.contrib.admin, otherwise its style are not used.
 UNFOLD_APPS = [
     "unfold",
     "unfold.contrib.filters",
@@ -95,9 +95,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
-    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
 }
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=ACCESS_TOKEN_LIFETIME_MINUTES),
@@ -117,12 +115,12 @@ USE_TZ = True
 # Redis cache | Celery | Email
 #
 CACHES = {
-    "default":{
+    "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": REDIS_URL, #noqa: F405
+        "LOCATION": REDIS_URL,  # noqa: F405
     },
 }
-CELERY_BROKER_URL = REDIS_URL #noqa: F405
+CELERY_BROKER_URL = REDIS_URL  # noqa: F405
 DEFAULT_FROM_EMAIL = "noreply@blog.local"
 
 # ----------------------------------------------
@@ -197,7 +195,11 @@ UNFOLD = {
             {
                 "title": "Overview",
                 "items": [
-                    {"title": "Dashboard", "icon": "dashboard", "link": reverse_lazy("admin:index")},
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": reverse_lazy("admin:index"),
+                    },
                 ],
             },
             {
@@ -209,9 +211,21 @@ UNFOLD = {
                         "link": reverse_lazy("admin:blog_post_changelist"),
                         "badge": "apps.blog.callbacks.drafts_badge",
                     },
-                    {"title": "Comments", "icon": "chat", "link": reverse_lazy("admin:blog_comment_changelist")},
-                    {"title": "Categories", "icon": "category", "link": reverse_lazy("admin:blog_category_changelist")},
-                    {"title": "Tags", "icon": "sell", "link": reverse_lazy("admin:blog_tag_changelist")},
+                    {
+                        "title": "Comments",
+                        "icon": "chat",
+                        "link": reverse_lazy("admin:blog_comment_changelist"),
+                    },
+                    {
+                        "title": "Categories",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:blog_category_changelist"),
+                    },
+                    {
+                        "title": "Tags",
+                        "icon": "sell",
+                        "link": reverse_lazy("admin:blog_tag_changelist"),
+                    },
                 ],
             },
             {
@@ -237,8 +251,16 @@ UNFOLD = {
         {
             "models": ["blog.post"],
             "items": [
-                {"title": "All", "link": reverse_lazy("admin:blog_post_changelist"), "active": "apps.blog.links.all_active"},
-                {"title": "Published", "link": published_link, "active": "apps.blog.links.published_active"},
+                {
+                    "title": "All",
+                    "link": reverse_lazy("admin:blog_post_changelist"),
+                    "active": "apps.blog.links.all_active",
+                },
+                {
+                    "title": "Published",
+                    "link": published_link,
+                    "active": "apps.blog.links.published_active",
+                },
                 {"title": "Drafts", "link": drafts_link, "active": "apps.blog.links.drafts_active"},
             ],
         },

@@ -1,4 +1,4 @@
-#Django REST Framework modules
+# Django REST Framework modules
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.request import Request
@@ -7,11 +7,11 @@ from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CON
 from rest_framework.viewsets import ViewSet
 from rest_framework.decorators import action
 
-#Project modules
-from apps.blog.constants import(
-    CACHE_TIMEOUT, 
+# Project modules
+from apps.blog.constants import (
+    CACHE_TIMEOUT,
     CATEGORIES_CACHE_KEY,
-    POST_PAGE_SIZE, 
+    POST_PAGE_SIZE,
     TAGS_CACHES_KEY,
 )
 from apps.blog.mixins import CachedListMixin, PostMixin
@@ -24,15 +24,16 @@ from apps.blog.serializers import (
     TagSerializer,
     CommentSerializer,
 )
-from apps.abstracts.maxins import ValidationMixin
+from apps.abstracts.mixins import ValidationMixin
 from apps.blog.permissions import IsAuthorStaffForDelete
 from apps.blog.tasks import send_new_comment_email
 
 CATEGORY_QUERY_PARAM: str = "category"
 PUBLIC_ACTIONS: tuple[str, ...] = ("list", "retrieve")
 
+
 class PostPagination(PageNumberPagination):
-    page_size  = POST_PAGE_SIZE
+    page_size = POST_PAGE_SIZE
 
 
 class CategoryViewSet(CachedListMixin, ViewSet):
@@ -53,7 +54,7 @@ class PostViewSet(PostMixin, ValidationMixin, ViewSet):
     lookup_value_regex = r"\d+"
 
     def get_permissions(self) -> list[BasePermission]:
-        if self.action in PUBLIC_ACTIONS or(
+        if self.action in PUBLIC_ACTIONS or (
             self.action == "comments" and self.request.method == "GET"
         ):
             return [AllowAny()]
@@ -63,7 +64,7 @@ class PostViewSet(PostMixin, ValidationMixin, ViewSet):
         posts = self.get_posts().filter(status=Post.Status.PUBLISHED).order_by("-created_at")
         category_slug: str | None = request.query_params.get(CATEGORY_QUERY_PARAM)
         if category_slug:
-            posts = posts.filter(categor__slug=category_slug)
+            posts = posts.filter(category__slug=category_slug)
 
         paginator = PostPagination()
         page = paginator.paginate_queryset(posts, request, view=self)
@@ -87,7 +88,7 @@ class PostViewSet(PostMixin, ValidationMixin, ViewSet):
         serializer.save()
         return Response(self._detail_data(post), status=HTTP_200_OK)
 
-    def destroy(self, request:Request, pk: int) -> Response:
+    def destroy(self, request: Request, pk: int) -> Response:
         post: Post = self.get_post(request, pk)
         self.check_object_permissions(request, post)
         post.delete()
@@ -99,7 +100,7 @@ class PostViewSet(PostMixin, ValidationMixin, ViewSet):
 
         if request.method == "GET":
             comments = post.comments.select_related("author").order_by("created_at")
-            return Response(CommentSerializer(comments, many=True).data,status=HTTP_200_OK)
+            return Response(CommentSerializer(comments, many=True).data, status=HTTP_200_OK)
 
         serializer = self.get_valid_serializer(CommentSerializer, data=request.data)
         comment: Comment = serializer.save(post=post, author=request.user)

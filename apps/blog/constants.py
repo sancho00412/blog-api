@@ -15,14 +15,14 @@ FIRST_SLUG_SUFFIX: int = 2
 # How many characters of a comment are shown in __str__.
 COMMENT_PREVIEW_LENGTH: int = 30
 
-#API: posts per page.
+# API: posts per page.
 POST_PAGE_SIZE: int = 10
 
-#API: cache of categories and tags (in seconds) and the cache keys.
+# API: cache of categories and tags (in seconds) and the cache keys.
 CACHE_TIMEOUT: int = 10 * 60
 CATEGORIES_CACHE_KEY: str = "categories"
 TAGS_CACHES_KEY: str = "tags"
 
-#Email about a new comment.
+# Email about a new comment.
 NEW_COMMENT_SUBJECT: str = 'New comment on "{title}"'
 NEW_COMMENT_MESSAGE: str = "{first_name}{last_name} wrote:\n\n{body}"

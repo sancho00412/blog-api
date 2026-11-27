@@ -1,12 +1,13 @@
-#Third party modules
+# Third party modules
 from celery import shared_task
 
-#Django modules 
+# Django modules
 from django.core.mail import send_mail
 
-#Project modules
+# Project modules
 from apps.blog.constants import NEW_COMMENT_MESSAGE, NEW_COMMENT_SUBJECT
 from apps.blog.models import Comment
+
 
 @shared_task
 def send_new_comment_email(comment_id: int) -> None:

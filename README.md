@@ -134,3 +134,68 @@ Show the SQL
 
 A number that does not exist gives an error:
 ![Error](docs/screenshots/queries_error.png)
+
+## API
+Base URLs: `/api/auths/v1/` and `/api/blog/v1/`.
+
+| Method | URL | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auths/v1/users/register` | No | Register a new user |
+| POST | `/api/auths/v1/users/login` | No | Log in, tokens come in headers |
+| POST | `/api/auths/v1/token/refresh` | No | Get a new access token |
+| GET | `/api/auths/v1/users/me` | Yes | My profile |
+| PATCH | `/api/auths/v1/users/me` | Yes | Update my profile (email can not change) |
+| GET | `/api/blog/v1/categories` | No | All categories (cached) |
+| GET | `/api/blog/v1/tags` | No | All tags (cached) |
+| GET | `/api/blog/v1/posts` | No | Published posts, 10 per page (`?category=<slug>`,`?page=2`) |
+| GET | `/api/blog/v1/posts/<id>` | No | One post |
+| POST | `/api/blog/v1/posts` | Yes | Create a post |
+| PATCH | `/api/blog/v1/posts/<id>` | Author | Update a post |
+| DELETE | `/api/blog/v1/posts<id>` | Author or staff | Delete a post |
+| GET | `/api/blog/v1/posts/<id>/comments` | No | Comments of a post |
+| POST | `/api/blog/v1/posts/<id>/comments` | Yes | Add a comment |
+
+### How to get a token
+
+1. Send `POST /api/auths/v1/users/login` with `email` and `password`
+2. Copy the `X-Access-Token` header from the response (it lives 15 minutes)
+3. Send it in every request: `Authorization: Bearer <token>`.
+4. When it expires, send `X-Refresh-Token` (lives 1 day) to `/api/auths/v1/token/refesh`.
+
+### Postman
+
+Import the collection: [docs/blog-api.postman_collection.json](docs/blog-api.postman_collection.json)
+
+### Screenshots for HW4
+![register](docs/screenshots_hw4/register.png)
+![login](docs/screenshots_hw4/login.png)
+![token refresh](docs/screenshots_hw4/token_refresh.png)
+![Me](docs/screenshots_hw4/me.png)
+![Updete me](docs/screenshots_hw4/update_me.png)
+![Categories](docs/screenshots_hw4/Categories.png)
+![Tags](docs/screenshots_hw4/Tags.png)
+![Posts list](docs/screenshots_hw4/post_list.png)
+![One post](docs/screenshots_hw4/one_post.png)
+![Create post](docs/screenshots_hw4/create_post.png)
+![Update post](docs/screenshots_hw4/update_post.png)
+![Delete post](docs/screenshots_hw4/delete_post.png)
+![Post comments](docs/screenshots_hw4/post_comments.png)
+![Add comments](docs/screenshots_hw4/add_comments.png)
+
+![](docs/screenshots_hw4/)
+
+## Redis and Celery
+
+1. Start Redis in Docker:
+```bash
+docker run -d --name blog-redis -p 6379:6379 redis:7
+```
+2. Set `BLOG_REDIS_URL=redis://localhost:6379/0` in `settings/.env`.
+3. Start the Celery worker (in a second terminal):
+```bash
+celery -A settings worker --loglevel=info --pool=solo
+```
+
+-Redis is used for cache (categories and tags, 10 minutes) and as the Celery broker.
+-When somebody comments on a post, Celery sends an email to the post author.
+In local mode the email is printed in the Celery terminal (console backend).

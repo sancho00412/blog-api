@@ -1,15 +1,15 @@
 """Celery app. Start the worker: celery -A settings worker --loglevel=info"""
 
-#Python modules
+# Python modules
 import os
 
-#Third party modules
+# Third party modules
 from celery import Celery
 
-#Project modules
+# Project modules
 from settings.conf import ENV_ID
 
-#The same settings module as manage.py: chosen BLOG_ENV_ID.
+# The same settings module as manage.py: chosen BLOG_ENV_ID.
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", f"settings.env.{ENV_ID}")
 
 app = Celery("settings")

@@ -1,12 +1,13 @@
-#Django REST Framework modules
+# Django REST Framework modules
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-#Project modules
+# Project modules
 from apps.blog.models import Post
 
 DELETE_METHOD: str = "DELETE"
+
 
 class IsAuthorStaffForDelete(BasePermission):
     """Reading: everyone. Changing: the author. Deleting: the author or staff."""

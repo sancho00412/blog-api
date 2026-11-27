@@ -1,10 +1,10 @@
-#Django REST Framework modules
+# Django REST Framework modules
 from rest_framework.routers import SimpleRouter
 
-#Django modules
+# Django modules
 from django.urls import URLPattern
 
-#Project modules
+# Project modules
 from apps.blog.views import CategoryViewSet, TagViewSet, PostViewSet
 
 router = SimpleRouter(trailing_slash=False)

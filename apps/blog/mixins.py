@@ -1,20 +1,21 @@
-#Python modules
+# Python modules
 from typing import Any
 
-#Django REST Framework modules
+# Django REST Framework modules
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import Serializer
 from rest_framework.status import HTTP_200_OK
 
-#Django modules
+# Django modules
 from django.core.cache import cache
 from django.db.models import Count, Q, QuerySet
 from django.shortcuts import get_object_or_404
 
-#Project modules
+# Project modules
 from apps.blog.models import Post
+
 
 class CachedListMixin:
     """list() for everyone, with the answer kept in the Redis cache."""
@@ -32,12 +33,13 @@ class CachedListMixin:
             cache.set(self.cache_key, data, self.cache_timeout)
         return Response(data, status=HTTP_200_OK)
 
+
 class PostMixin:
     """Find a post or answer 404. Written once for all actions."""
 
     def get_posts(self) -> QuerySet[Post]:
         """Post with author, category, tags and comments_count : no N+1."""
-        return(
+        return (
             Post.objects.select_related("author", "category")
             .prefetch_related("tags")
             .annotate(comments_count=Count("comments"))

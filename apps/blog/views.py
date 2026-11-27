@@ -1,9 +1,9 @@
 #Django REST Framework modules
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import AllowAny, BasePermission
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
 from rest_framework.viewsets import ViewSet
 
 #Project modules
@@ -19,8 +19,11 @@ from apps.blog.serializers import (
     CategorySerializer,
     PostDetailSerializer,
     PostListSerializer,
+    PostWriteSerializer,
     TagSerializer,
 )
+from apps.abstracts.maxins import ValidationMixin
+from apps.blog.permissions import IsAuthorStaffForDelete
 
 CATEGORY_QUERY_PARAM: str = "category"
 PUBLIC_ACTIONS: tuple[str, ...] = ("list", "retrieve")
@@ -41,15 +44,15 @@ class TagViewSet(CachedListMixin, ViewSet):
     serializer_class = TagSerializer
     cache_key = TAGS_CACHES_KEY
     cache_timeout = CACHE_TIMEOUT
-    
 
-class PostViewSet(PostMixin, ViewSet):
+
+class PostViewSet(PostMixin, ValidationMixin, ViewSet):
     lookup_value_regex = r"\d+"
 
     def get_permissions(self) -> list[BasePermission]:
         if self.action in PUBLIC_ACTIONS:
             return [AllowAny()]
-        return super().get_permissions()
+        return [IsAuthenticated(), IsAuthorStaffForDelete()]
 
     def list(self, request: Request) -> Response:
         posts = self.get_posts().filter(status=Post.Status.PUBLISHED).order_by("-created_at")
@@ -64,3 +67,27 @@ class PostViewSet(PostMixin, ViewSet):
     def retrieve(self, request: Request, pk: int) -> Response:
         post: Post = self.get_post(request, pk)
         return Response(PostDetailSerializer(post).data, status=HTTP_200_OK)
+
+    def create(self, request: Request) -> Response:
+        serializer = self.get_valid_serializer(PostWriteSerializer, data=request.data)
+        post: Post = serializer.save(author=request.user)
+        return Response(self._detail_data(post), status=HTTP_201_CREATED)
+
+    def partial_update(self, request: Request, pk: int) -> Response:
+        post: Post = self.get_post(request, pk)
+        self.check_object_permissions(request, post)
+        serializer = self.get_valid_serializer(
+            PostWriteSerializer, instance=post, data=request.data, partial=True
+        )
+        serializer.save()
+        return Response(self._detail_data(post), status=HTTP_200_OK)
+
+    def destroy(self, request:Request, pk: int) -> Response:
+        post: Post = self.get_post(request, pk)
+        self.check_object_permissions(request, post)
+        post.delete()
+        return Response(status=HTTP_204_NO_CONTENT)
+
+    def _detail_data(self, post: Post) -> dict:
+        """Read the post again with comments_count and answer in the 'one post' format."""
+        return PostDetailSerializer(self.get_posts().get(pk=post.pk)).data

@@ -46,3 +46,10 @@ class PostDetailSerializer(PostListSerializer):
 
     class Meta(PostListSerializer.Meta):
         fields = (*PostListSerializer.Meta.fields, "body", "update_at")
+
+class PostWriteSerializer(ModelSerializer):
+    """Input for creating and changing a post: category and tags are ids."""
+
+    class Meta:
+        model = Post
+        fields = ("title", "body", "category", "tags", "status")

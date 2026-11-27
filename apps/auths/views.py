@@ -16,7 +16,7 @@ from apps.auths.serializers import LoginSerializer, RegisterSerializer, UserSeri
 
 
 class UserViewSet(ValidationMixin, ViewSet):
-    """Register, loh in, see and change your own profile."""
+    """Register, log in, see and change your own profile."""
 
     @action(detail=False, methods=["post"], permission_classes=[AllowAny])
     def register(self, request: Request) -> Response:

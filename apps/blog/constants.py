@@ -25,4 +25,4 @@ TAGS_CACHES_KEY: str = "tags"
 
 # Email about a new comment.
 NEW_COMMENT_SUBJECT: str = 'New comment on "{title}"'
-NEW_COMMENT_MESSAGE: str = "{first_name}{last_name} wrote:\n\n{body}"
+NEW_COMMENT_MESSAGE: str = "{first_name} {last_name} wrote:\n\n{body}"

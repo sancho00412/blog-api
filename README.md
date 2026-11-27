@@ -18,13 +18,15 @@ A blog REST API built with Django and Django REST Framework.
 manage.py
 requirements/        base.txt, dev.txt, prod.txt
 logs/                log files (ignored by git)
-docs/                erd.png
-apps/
+docs/                erd.png, Postman collection, screenshots
+apps/                
+    abstracts/       shared minins for views
     auths/           custom User model, JWT authentication
     blog/            Category, Tag, Post, Comment
 settings/
     .env             secrets (not in git, copy from .env.example)
     conf.py          reads .env with python-decouple
+    celery.py        Celery app
     base.py          shared settings
     urls.py, wsgi.py, asgi.py
     env/
@@ -61,17 +63,8 @@ All variables have the `BLOG_` prefix.
 |---|---|
 | `BLOG_ENV_ID` | `local` or `prod` |
 | `BLOG_SECRET_KEY` | Django secret key |
-| `BLOG_POSTGRES_DB`, `BLOG_POSTGRES_USER`, `BLOG_POSTGRES_PASSWORD`, `BLOG_POSTGRES_HOST`, `BLOG_POSTGRES_PORT` | PostgreSQL (prod only) |
-
-## JWT authentication
-
-| Method | URL | Description |
-|---|---|---|
-| POST | `/api/auth/token/` | Get `access` and `refresh` tokens (`email`, `password`) |
-| POST | `/api/auth/token/refresh/` | Get a new `access` token |
-| POST | `/api/auth/token/verify/` | Check a token |
-
-Use the token in the header: `Authorization: Bearer <access>`.
+| `BLOG_POSTGRES_DB`, `BLOG_POSTGRES_USER`, `BLOG_POSTGRES_PASSWORD`, `BLOG_POSTGRES_HOST`, `BLOG_POSTGRES_PORT` | PostgreSQL (prodonly) |
+| `BLOG_REDIS_URL` | Redis for cache and Celery (defoult `redis://localhost:6379/0`) |
 
 ## Linter
 
@@ -151,7 +144,7 @@ Base URLs: `/api/auths/v1/` and `/api/blog/v1/`.
 | GET | `/api/blog/v1/posts/<id>` | No | One post |
 | POST | `/api/blog/v1/posts` | Yes | Create a post |
 | PATCH | `/api/blog/v1/posts/<id>` | Author | Update a post |
-| DELETE | `/api/blog/v1/posts<id>` | Author or staff | Delete a post |
+| DELETE | `/api/blog/v1/posts/<id>` | Author or staff | Delete a post |
 | GET | `/api/blog/v1/posts/<id>/comments` | No | Comments of a post |
 | POST | `/api/blog/v1/posts/<id>/comments` | Yes | Add a comment |
 
@@ -160,7 +153,7 @@ Base URLs: `/api/auths/v1/` and `/api/blog/v1/`.
 1. Send `POST /api/auths/v1/users/login` with `email` and `password`
 2. Copy the `X-Access-Token` header from the response (it lives 15 minutes)
 3. Send it in every request: `Authorization: Bearer <token>`.
-4. When it expires, send `X-Refresh-Token` (lives 1 day) to `/api/auths/v1/token/refesh`.
+4. When it expires, send `X-Refresh-Token` (lives 1 day) to `/api/auths/v1/token/refresh`.
 
 ### Postman
 
@@ -171,7 +164,7 @@ Import the collection: [docs/blog-api.postman_collection.json](docs/blog-api.pos
 ![login](docs/screenshots_hw4/login.png)
 ![token refresh](docs/screenshots_hw4/token_refresh.png)
 ![Me](docs/screenshots_hw4/me.png)
-![Updete me](docs/screenshots_hw4/update_me.png)
+![Update me](docs/screenshots_hw4/update_me.png)
 ![Categories](docs/screenshots_hw4/Categories.png)
 ![Tags](docs/screenshots_hw4/Tags.png)
 ![Posts list](docs/screenshots_hw4/post_list.png)
@@ -181,8 +174,6 @@ Import the collection: [docs/blog-api.postman_collection.json](docs/blog-api.pos
 ![Delete post](docs/screenshots_hw4/delete_post.png)
 ![Post comments](docs/screenshots_hw4/post_comments.png)
 ![Add comments](docs/screenshots_hw4/add_comments.png)
-
-![](docs/screenshots_hw4/)
 
 ## Redis and Celery
 

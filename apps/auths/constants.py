@@ -13,4 +13,4 @@ ACCESS_TOKEN_HEADER: str = "X-Access-Token"
 REFRESH_TOKEN_HEADER: str = "X-Refresh-Token"
 
 INVALID_CREDENTIALS_MESSAGE: str = "Invalid email or password."
-EMAIL_TOKEN_MESSAGE: str = "A user with this email already exists."
+EMAIL_TAKEN_MESSAGE: str = "A user with this email already exists."

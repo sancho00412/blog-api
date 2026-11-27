@@ -14,7 +14,7 @@ from rest_framework.serializers import (
 from django.contrib.auth.password_validation import validate_password
 
 # Project modules
-from apps.auths.constants import EMAIL_TOKEN_MESSAGE, INVALID_CREDENTIALS_MESSAGE
+from apps.auths.constants import EMAIL_TAKEN_MESSAGE, INVALID_CREDENTIALS_MESSAGE
 from apps.auths.models import User
 
 
@@ -42,7 +42,7 @@ class RegisterSerializer(ModelSerializer):
     def validate_email(self, value: str) -> str:
         email: str = User.objects.normalize_email(value)
         if User.objects.filter(email=email).exists():
-            raise ValidationError(EMAIL_TOKEN_MESSAGE)
+            raise ValidationError(EMAIL_TAKEN_MESSAGE)
         return email
 
     def validate_password(self, value: str) -> str:
